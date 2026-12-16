@@ -27,8 +27,6 @@ For the command-line tool, use a saved page you are authorized to inspect. It re
 - `browser-extension/`: click-to-audit Chrome/Chromium extension for the current tab
 - `samples/sample.html`: synthetic fixture with examples of flagged references
 - `samples/form-review.html`: synthetic form audit fixture; never submit its forms
-- `report.md`: report draft and threat model
-- `time-log.md`: fill with your actual work sessions, totaling 10–15 hours
 - `evidence/demo-output.txt`: captured sample run
 - `evidence/class-schedule-origin-audit.txt`: saved command-line output from the schedule page
 - `evidence/amazon-audit-summary.txt`: summary of the pasted browser-extension output
