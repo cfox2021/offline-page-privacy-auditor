@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page Privacy Audit</title>
+  <style>
+    body { width: 440px; margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; color: #17212b; }
+    h1 { font-size: 18px; margin: 0 0 8px; }
+    p { color: #465563; }
+    button { border: 0; border-radius: 6px; background: #155eef; color: white; font: inherit; font-weight: 650; padding: 9px 13px; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #84adff; outline-offset: 2px; }
+    #status { margin: 10px 0; }
+    #report { max-height: 540px; overflow: auto; }
+    .summary { background: #f3f6f8; padding: 10px 12px; border-radius: 8px; }
+    .summary p { margin: 4px 0; }
+    .finding { padding: 9px 11px; margin: 8px 0; border-left: 4px solid #d97706; background: #fff8eb; overflow-wrap: anywhere; }
+    .good { border-color: #16803c; background: #effaf2; }
+    details { margin-top: 12px; border-top: 1px solid #d5dee5; padding-top: 10px; }
+    summary { cursor: pointer; font-weight: 650; }
+    .copy { background: #435365; margin-left: 8px; }
+    .small { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Page Privacy Audit</h1>
+  <p>Review resource URLs found in the current tab. The extension does not fetch URLs or follow links.</p>
+  <button id="audit" type="button">Audit this page</button><button id="copy" class="copy" type="button" hidden>Copy report</button>
+  <p id="status" role="status">Click to inspect the current tab.</p>
+  <section id="report" aria-live="polite"></section>
+  <script src="popup.js"></script>
+</body>
+</html>

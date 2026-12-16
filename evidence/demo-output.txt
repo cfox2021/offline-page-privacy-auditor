@@ -1,0 +1,16 @@
+Command: python src/privacy_audit.py samples/sample.html
+
+Privacy audit: sample.html
+==========================
+External hosts found: 2
+Third-party hosts: 2
+
+Findings:
+- HTTP resource: <img> http://metrics.example.test/p.gif
+- Possible tracking pixel (1x1): http://metrics.example.test/p.gif
+- Third-party host (1 reference): cdn.example.test
+- Third-party host (1 reference): metrics.example.test
+- Form submits over HTTP: http://submit.example.test/collect
+
+Scope: static inspection only; no requests were made.
+A host being third-party does not by itself prove tracking or data collection.

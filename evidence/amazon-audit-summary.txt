@@ -1,0 +1,16 @@
+Evidence source: user-pasted output from the browser extension after auditing the open Amazon.com home page.
+
+Page: https://www.amazon.com/ref=nav_logo
+URL references reported: 1,155
+Hostnames different from www.amazon.com: 4
+HTTP (unencrypted) references: 0
+Possible tiny images: 0
+Forms submitting over HTTP: 0
+
+Different hostnames visible in the pasted output:
+- images-na.ssl-images-amazon.com
+- m.media-amazon.com
+- ws.ep-e908141b0.bidi.amazon.dev
+- s.amazon-adsystem.com
+
+Interpretation: these are hostnames referenced in the page's current DOM. Different hostname does not prove tracking or malicious behavior. The extension did not crawl these hosts or inspect the data sent in their requests.

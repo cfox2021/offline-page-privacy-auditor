@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline URL Privacy Auditor</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #17212b; background: #f3f6f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(880px, calc(100% - 32px)); margin: 42px auto; }
+    h1 { margin-bottom: 4px; font-size: 2rem; }
+    .intro { color: #465563; margin-top: 0; }
+    .card { background: white; border: 1px solid #d5dee5; border-radius: 12px; padding: 22px; margin: 18px 0; box-shadow: 0 3px 12px #1323330b; }
+    label { display: block; font-weight: 650; margin: 14px 0 6px; }
+    input, textarea { display: block; width: 100%; border: 1px solid #9eabb5; border-radius: 7px; padding: 10px 12px; font: inherit; }
+    textarea { min-height: 190px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    button { margin-top: 14px; border: 0; border-radius: 7px; background: #155eef; color: white; font: inherit; font-weight: 650; padding: 10px 16px; cursor: pointer; }
+    button:hover { background: #104bc2; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #84adff; outline-offset: 2px; }
+    #results h2 { margin: 0 0 8px; }
+    .summary { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .chip { background: #edf2f7; padding: 5px 10px; border-radius: 99px; }
+    .finding { padding: 10px 12px; margin: 8px 0; border-left: 4px solid #d97706; background: #fff8eb; overflow-wrap: anywhere; }
+    .ok { border-color: #16803c; background: #effaf2; }
+    .error { color: #a11; font-weight: 600; }
+    .note { font-size: .92rem; color: #465563; }
+    code { background: #edf2f7; padding: 1px 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Offline URL Privacy Auditor</h1>
+  <p class="intro">Review a list of URLs locally. Nothing is fetched or sent anywhere.</p>
+  <section class="card" aria-labelledby="input-heading">
+    <h2 id="input-heading">Audit input</h2>
+    <label for="origin">Page origin (optional, e.g. https://example.edu)</label>
+    <input id="origin" type="url" placeholder="https://example.edu">
+    <label for="urls">Paste URLs, one per line</label>
+    <textarea id="urls" spellcheck="false" placeholder="https://cdn.example.edu/library.js&#10;http://tracker.example.net/pixel.gif"></textarea>
+    <p class="note">Paste resource URLs you collected from a page or its source. This tool does not visit the page or extract URLs from HTML.</p>
+    <button id="audit" type="button">Generate report</button>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+  <section id="results" class="card" aria-live="polite" hidden></section>
+</main>
+<script>
+(() => {
+  const originInput = document.querySelector('#origin');
+  const urlsInput = document.querySelector('#urls');
+  const results = document.querySelector('#results');
+  const error = document.querySelector('#error');
+
+  function parseWebUrl(value) {
+    try {
+      const url = new URL(value.trim());
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+      return url;
+    } catch { return null; }
+  }
+
+  function addFinding(parent, text, ok = false) {
+    const row = document.createElement('div');
+    row.className = `finding${ok ? ' ok' : ''}`;
+    row.textContent = text;
+    parent.append(row);
+  }
+
+  function runAudit() {
+    error.hidden = true;
+    results.replaceChildren();
+    const rawUrls = urlsInput.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!rawUrls.length) {
+      error.textContent = 'Paste at least one URL to audit.';
+      error.hidden = false;
+      results.hidden = true;
+      return;
+    }
+    let origin = null;
+    if (originInput.value.trim()) {
+      origin = parseWebUrl(originInput.value);
+      if (!origin) {
+        error.textContent = 'Origin must be a valid http:// or https:// URL.';
+        error.hidden = false;
+        results.hidden = true;
+        return;
+      }
+    }
+    const parsed = rawUrls.map(value => ({ value, url: parseWebUrl(value) }));
+    const valid = parsed.filter(item => item.url);
+    const hosts = new Set(valid.map(item => item.url.hostname.toLowerCase()));
+    const thirdPartyHosts = origin
+      ? new Set([...hosts].filter(host => host !== origin.hostname.toLowerCase())) : null;
+
+    results.hidden = false;
+    const heading = document.createElement('h2');
+    heading.textContent = 'Audit report';
+    results.append(heading);
+    const summary = document.createElement('div');
+    summary.className = 'summary';
+    const summaryItems = [
+      `${rawUrls.length} input URL${rawUrls.length === 1 ? '' : 's'}`,
+      `${valid.length} valid web URL${valid.length === 1 ? '' : 's'}`,
+      `${hosts.size} distinct host${hosts.size === 1 ? '' : 's'}`,
+      origin ? `${thirdPartyHosts.size} host(s) different from origin` : 'Origin not supplied: third-party status unknown'
+    ];
+    summaryItems.forEach(text => {
+      const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = text; summary.append(chip);
+    });
+    results.append(summary);
+    for (const item of parsed) {
+      if (!item.url) {
+        addFinding(results, `Not a valid HTTP(S) URL: ${item.value}`);
+        continue;
+      }
+      const host = item.url.hostname.toLowerCase();
+      const flags = [];
+      if (item.url.protocol === 'http:') flags.push('unencrypted HTTP');
+      if (origin) flags.push(host === origin.hostname.toLowerCase() ? 'same hostname as origin' : 'different hostname from origin');
+      else flags.push('origin needed to classify same-site vs. external');
+      addFinding(results, `${flags.join(' · ')} — ${item.value}`, flags.length === 1 && item.url.protocol === 'https:');
+    }
+    const note = document.createElement('p');
+    note.className = 'note';
+    note.textContent = 'Static URL review only. No network requests were made. Hostname comparison is exact: subdomains count as different hosts. This report cannot determine whether a host tracks users or what data a request sends.';
+    results.append(note);
+  }
+  document.querySelector('#audit').addEventListener('click', runAudit);
+})();
+</script>
+</body>
+</html>

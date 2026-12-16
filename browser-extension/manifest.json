@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Offline Page Privacy Auditor",
+  "version": "1.0.0",
+  "description": "Audit resource URLs on the current tab after you click the extension.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Audit this page",
+    "default_popup": "popup.html"
+  }
+}

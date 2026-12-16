@@ -1,0 +1,13 @@
+Command:
+python src/privacy_audit.py samples/ClassSchedule.htm --origin https://cs465.zappala.org
+
+Output:
+Privacy audit: ClassSchedule.htm
+================================
+External hosts found: 1
+Third-party hosts relative to cs465.zappala.org: 0
+
+No flagged references found in the parsed HTML.
+
+Scope: static inspection only; no requests were made.
+A host being third-party does not by itself prove tracking or data collection.

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Form audit fixture</title></head>
+<body>
+  <h1>Synthetic form audit fixture</h1>
+  <p>Use only as a local demonstration. Do not enter real personal information.</p>
+
+  <form action="/account/login" method="post">
+    <label>Local password <input type="password" name="password"></label>
+    <button type="submit">Do not submit</button>
+  </form>
+
+  <form action="https://forms.example.test/contact" method="post">
+    <label>Contact email <input type="email" name="email"></label>
+    <button type="submit">Do not submit</button>
+  </form>
+
+  <form action="/search" method="get">
+    <label>Search <input type="search" name="q"></label>
+    <button type="submit">Do not submit</button>
+  </form>
+
+  <form action="/legacy-login" method="get">
+    <label>Legacy password <input type="password" name="password"></label>
+    <button type="submit">Do not submit</button>
+  </form>
+</body>
+</html>
